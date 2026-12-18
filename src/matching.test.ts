@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CATALOG, STAGE1_NEW_SONG_IDS } from "./data/catalog";
+import { ADDED_SONG_IDS, CATALOG, STAGE1_NEW_SONG_IDS, STAGE1B_NEW_SONG_IDS } from "./data/catalog";
 import { applyExtraMaterialFilters } from "./logic/materials";
 import { resolveOtherLanguageCode } from "./data/languages";
 import {
@@ -71,8 +71,8 @@ describe("quiz flow", () => {
 
 describe("catalog honesty", () => {
   it("contains 68 real songs, Adele, and no fictional studio acts", () => {
-    expect(CATALOG).toHaveLength(82 + STAGE1_NEW_SONG_IDS.length);
-    const original = CATALOG.filter((song) => !(STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id));
+    expect(CATALOG).toHaveLength(82 + ADDED_SONG_IDS.length);
+    const original = CATALOG.filter((song) => !(ADDED_SONG_IDS as readonly string[]).includes(song.id));
     expect(original).toHaveLength(82);
     expect(CATALOG.some((song) => song.id === "adele-someone")).toBe(true);
     expect(CATALOG.every((song) => song.artist !== "Учебная студия Подборщика")).toBe(true);
@@ -249,7 +249,10 @@ describe("catalog honesty", () => {
     const freeVocal = CATALOG.filter((song) =>
       song.sheetMusic.some((item) => item.access === "free" && item.kind === "vocal"),
     );
-    expect(freeVocal.map((song) => song.id).sort()).toEqual(["alyabyev-solovey", "schubert-ave-maria"].sort());
+    const petryashevaFree = STAGE1B_NEW_SONG_IDS.filter((id) => id.startsWith("petryasheva-"));
+    expect(freeVocal.map((song) => song.id).sort()).toEqual(
+      ["alyabyev-solovey", "schubert-ave-maria", ...petryashevaFree].sort(),
+    );
     const beautiful = CATALOG.find((song) => song.id === "onedirection-beautiful");
     expect(beautiful?.sheetMusic[0]?.url).toContain("note-store.ru/notes/one-direction/what-makes-you-beautiful/piano-vocal");
     expect(beautiful?.editorialAge.lyricAge).toBe("12plus");
@@ -704,9 +707,9 @@ describe("matching", () => {
         sheetFilter: "freeVocal",
       }),
     );
-    expect(freeChildren.songs).toHaveLength(0);
-    expect(freeChildren.emptyReasons.join(" ")).toMatch(/бесплатн/i);
-    expect(freeChildren.emptyReasons.join(" ")).toMatch(/идеи репертуара/i);
+    expect(freeChildren.songs.length).toBeGreaterThan(0);
+    expect(freeChildren.songs.every((item) => item.song.id.startsWith("petryasheva-"))).toBe(true);
+    expect(freeChildren.songs.map((item) => item.song.id)).toContain("petryasheva-svobodnaya-ptica");
 
     const freeAny = matchSongs(
       base({
@@ -717,7 +720,9 @@ describe("matching", () => {
         sheetFilter: "freeVocal",
       }),
     );
-    expect(freeAny.songs.map((item) => item.song.id)).toEqual(["alyabyev-solovey", "schubert-ave-maria"]);
+    expect(freeAny.songs.map((item) => item.song.id)).toEqual(
+      expect.arrayContaining(["alyabyev-solovey", "schubert-ave-maria", "petryasheva-svobodnaya-ptica"]),
+    );
     expect(freeAny.songs.every((item) => item.sheets.every((source) => source.access === "free" && source.kind === "vocal"))).toBe(
       true,
     );
@@ -904,7 +909,7 @@ describe("matching", () => {
         purpose: "lessons",
         sheetFilter: "any",
       }),
-      CATALOG.filter((song) => !(STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id)),
+      CATALOG.filter((song) => !(ADDED_SONG_IDS as readonly string[]).includes(song.id)),
     );
     expect(songsForScreen(adultOriginal, false).map((item) => item.song.id)).toEqual(
       expect.arrayContaining(["pugacheva-pozovi", "blanter-katyusha"]),
@@ -934,7 +939,10 @@ describe("matching", () => {
         sheetFilter: "freeVocal",
       }),
     );
-    expect(free.songs).toHaveLength(0);
+    expect(free.songs.length).toBeGreaterThan(0);
+    expect(free.songs.every((item) => item.song.id.startsWith("petryasheva-"))).toBe(true);
+    expect(free.songs.every((item) => item.song.editorialAge.lyricAge === "all")).toBe(true);
+    expect(free.songs.map((item) => item.song.id)).not.toContain("blanter-katyusha");
 
     const twelve = matchSongs(
       base({
@@ -1152,13 +1160,17 @@ describe("matching", () => {
   });
 
   it("keeps original ranking on the previous 82 songs and adds verified stage-1 cards", () => {
-    const original = CATALOG.filter((song) => !(STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id));
+    const original = CATALOG.filter((song) => !(ADDED_SONG_IDS as readonly string[]).includes(song.id));
     const originalIds = new Set(original.map((song) => song.id));
     expect(originalIds.has("nargiz-nas-byut")).toBe(true);
     expect(originalIds.has("pakhmutova-kak-molody")).toBe(false);
     expect(new Set(STAGE1_NEW_SONG_IDS).size).toBe(STAGE1_NEW_SONG_IDS.length);
+    expect(new Set(STAGE1B_NEW_SONG_IDS).size).toBe(STAGE1B_NEW_SONG_IDS.length);
     expect(CATALOG.filter((song) => (STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id))).toHaveLength(
       STAGE1_NEW_SONG_IDS.length,
+    );
+    expect(CATALOG.filter((song) => (STAGE1B_NEW_SONG_IDS as readonly string[]).includes(song.id))).toHaveLength(
+      STAGE1B_NEW_SONG_IDS.length,
     );
 
     const answers = base({
@@ -1212,5 +1224,116 @@ describe("matching", () => {
     expect(notesAndLyrics.every((item) => (item.song.materials?.lyrics?.length ?? 0) > 0)).toBe(true);
     const unchanged = applyExtraMaterialFilters(onFull.songs, []);
     expect(unchanged.map((item) => item.song.id)).toEqual(onFull.songs.map((item) => item.song.id));
+  });
+
+  it("clears needsCheck on verified Petryasheva lyrics and keeps 29 added cards", () => {
+    const checked = [
+      "petryasheva-bulochka",
+      "petryasheva-brat-sestra",
+      "petryasheva-lunnyy-lev",
+      "petryasheva-esli-za-ruki",
+      "petryasheva-idu-vperyod",
+      "petryasheva-vmeste",
+      "petryasheva-naydu-put",
+    ];
+    for (const id of checked) {
+      const song = CATALOG.find((item) => item.id === id);
+      expect(song?.editorialAge.lyricReview).toBe("preliminary");
+      expect(song?.editorialAge.lyricAge).toBe("all");
+      expect(song?.sheetMusic[0]?.url).toContain("petryasheva.ru/media/note/");
+      expect(song?.materials?.backing?.[0]?.access).toBe("paid");
+      expect(song?.materials?.backing?.[0]?.label).toMatch(/Заказать минусовку/);
+      expect(song?.materials?.backing?.[0]?.url).toBe("https://petryasheva.ru/order_songs");
+    }
+    expect(CATALOG.find((song) => song.id === "petryasheva-naydu-put")?.lyricist).toBe(
+      "И. Филимонова и Анна Петряшева",
+    );
+    expect(ADDED_SONG_IDS).toHaveLength(29);
+    expect(CATALOG).toHaveLength(111);
+  });
+
+  it("matches age bands without claiming a verified vocal fit", () => {
+    const preschool = matchSongs(
+      base({
+        age: "6",
+        genres: ["children"],
+        languages: ["ru"],
+        moods: ["joyful"],
+        sheetFilter: "any",
+      }),
+    );
+    expect(preschool.songs.length).toBeGreaterThan(0);
+    expect(preschool.songs.every((item) => item.song.editorialAge.lyricAge === "all")).toBe(true);
+    expect(songsForScreen(preschool, false).every((item) => item.song.audienceHint?.includes("preschool"))).toBe(true);
+    expect(preschool.songs.every((item) => item.statusLabel === "Предварительный вариант")).toBe(true);
+    expect(preschool.warning).toMatch(/не проверено/i);
+
+    const primary = matchSongs(
+      base({
+        age: "8",
+        genres: ["children"],
+        languages: ["ru"],
+        moods: ["joyful"],
+        sheetFilter: "vocal",
+      }),
+    );
+    expect(primary.songs.map((item) => item.song.id)).toContain("petryasheva-svobodnaya-ptica");
+    expect(primary.songs.every((item) => item.sheets.length > 0)).toBe(true);
+
+    const elevenVocal = matchSongs(
+      base({
+        age: "11",
+        genres: ["children"],
+        languages: ["ru"],
+        moods: ["joyful"],
+        sheetFilter: "vocal",
+      }),
+    );
+    expect(elevenVocal.songs.every((item) => item.song.editorialAge.lyricAge === "all")).toBe(true);
+    expect(elevenVocal.songs.map((item) => item.song.id)).toContain("petryasheva-brat-sestra");
+    expect(elevenVocal.songs.map((item) => item.song.id)).not.toContain("kino-peremen");
+
+    const elevenAny = matchSongs(
+      base({
+        age: "11",
+        genres: ["pop"],
+        languages: ["ru"],
+        moods: ["surprise"],
+        sheetFilter: "any",
+      }),
+    );
+    expect(elevenAny.songs.every((item) => item.song.editorialAge.lyricAge === "all")).toBe(true);
+    expect(elevenAny.songs.map((item) => item.song.id)).not.toContain("pakhmutova-kak-molody");
+
+    const teen = matchSongs(
+      base({
+        age: "16",
+        genres: ["rock"],
+        languages: ["ru"],
+        moods: ["energetic"],
+        sheetFilter: "any",
+      }),
+    );
+    expect(teen.songs.map((item) => item.song.id)).toContain("kino-peremen");
+    expect(teen.songs.map((item) => item.song.id)).toContain("kino-gruppa-krovi");
+    expect(teen.songs.every((item) => item.song.editorialAge.lyricAge !== "18plus")).toBe(true);
+
+    const adultKnownRange = matchSongs(
+      base({
+        age: "35",
+        genres: ["pop"],
+        languages: ["ru"],
+        moods: ["surprise"],
+        rangeMode: "known",
+        lowNote: "C4",
+        highNote: "C5",
+        sheetFilter: "any",
+      }),
+    );
+    expect(adultKnownRange.rangeNote).toMatch(/не использовались для отбора/);
+    expect(adultKnownRange.songs.some((item) => (STAGE1_NEW_SONG_IDS as readonly string[]).includes(item.song.id))).toBe(
+      true,
+    );
+    expect(adultKnownRange.songs.every((item) => item.practice.length === 0)).toBe(true);
   });
 });

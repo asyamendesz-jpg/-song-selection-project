@@ -90,6 +90,76 @@ function material(
   };
 }
 
+function petryashevaFiles(slug: string) {
+  const note = `https://petryasheva.ru/media/note/${slug}.pdf`;
+  const words = `https://petryasheva.ru/media/words/${slug}.doc`;
+  const audio = `https://petryasheva.ru/media/songs/${slug}.mp3`;
+  return {
+    sheetMusic: [
+      sheet({
+        url: note,
+        publisher: "petryasheva.ru",
+        versionNote:
+          "Ноты с официального сайта Анны Петряшевой. Страницы PDF не разбирались по диапазону и тесситуре. Файл в репозиторий не копировался.",
+        scoring: "ноты песни с сайта автора; состав станов не просматривался",
+        access: "free",
+        checkedAt: STAGE1_CHECKED,
+      }),
+    ],
+    materials: {
+      lyrics: [
+        material(
+          words,
+          "Слова на официальном сайте А. Петряшевой",
+          "free",
+          "Файл автора. Текст в каталог не копировался.",
+        ),
+      ],
+      recording: [
+        material(audio, "Запись на официальном сайте А. Петряшевой", "free", "Ссылка на файл автора, не копия в проекте."),
+      ],
+      backing: [
+        material(
+          "https://petryasheva.ru/order_songs",
+          "Заказать минусовку у автора",
+          "paid",
+          "Это страница заказа, не готовый файл минусовки. На сайте указано, что фонограммы приобретаются у автора.",
+        ),
+      ],
+    },
+  };
+}
+
+function olhanskiyMaterials(pageUrl: string) {
+  return {
+    lyrics: [
+      material(
+        pageUrl,
+        "Текст на сайте авторов olhanskiy.ru",
+        "free",
+        "Текст прочитан на странице автора, в каталог не копировался целиком.",
+      ),
+    ],
+    sheets: [
+      material(
+        pageUrl,
+        "Ноты на сайте авторов olhanskiy.ru",
+        "free",
+        "Автор предлагает скачать ноты со страницы песни. Файл нот отдельно не открывался, поэтому в режим обязательных вокальных нот анкеты не включено.",
+      ),
+    ],
+    recording: [material(pageUrl, "Запись на сайте авторов olhanskiy.ru", "free")],
+    backing: [
+      material(
+        pageUrl,
+        "Заказать минусовку на сайте авторов olhanskiy.ru",
+        "paid",
+        "Это заказ на странице автора, не готовый файл в проекте. Для гостей указана плата 380 ₽; условия для авторизованных отдельно не проверялись.",
+      ),
+    ],
+  };
+}
+
 export const CATALOG: Song[] = [
   song({
     id: "shainsky-chunga",
@@ -1842,6 +1912,10 @@ export const CATALOG: Song[] = [
     editorialAge: age("all"),
     audienceHint: ["preteen"],
     purposes: ["pleasure", "lessons", "performance"],
+    composer: "Алексей Ольханский",
+    lyricist: "Арина Лучина",
+    performer: "Софья Исаева",
+    materials: olhanskiyMaterials("https://olhanskiy.ru/songs/da-ri-da.html"),
   }),
   song({
     id: "lazareva-drive",
@@ -1861,6 +1935,10 @@ export const CATALOG: Song[] = [
     editorialAge: age("all"),
     audienceHint: ["preteen"],
     purposes: ["pleasure", "performance", "karaoke"],
+    composer: "Алексей Ольханский",
+    lyricist: "Арина Лучина при участии Алексея Ольханского",
+    performer: "Мариника Лазарева",
+    materials: olhanskiyMaterials("https://olhanskiy.ru/songs/drive.html"),
   }),
   song({
     id: "kondratieva-bosikom",
@@ -1880,6 +1958,10 @@ export const CATALOG: Song[] = [
     editorialAge: age("all"),
     audienceHint: ["preteen"],
     purposes: ["pleasure", "lessons", "performance"],
+    composer: "Алексей Ольханский",
+    lyricist: "Никита Дорофеев",
+    performer: "Дарина Кондратьева",
+    materials: olhanskiyMaterials("https://olhanskiy.ru/songs/bosikom-po-nebu.html"),
   }),
   song({
     id: "shainsky-druzya",
@@ -2509,6 +2591,313 @@ export const CATALOG: Song[] = [
     lyricist: "Виктор Цой",
     performer: "Кино",
   }),
+  song({
+    id: "petryasheva-svobodnaya-ptica",
+    title: "Гимн конкурса «Свободная птица»",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["joyful", "energetic"],
+    version:
+      "Музыка и слова Анны Петряшевой; на сайте автора указано исполнение ансамбля «Вдохновение». Ноты на сайте озаглавлены как многоголосие.",
+    learningTasks: ["ясный текст", "совместное пение"],
+    infoSource: {
+      summary:
+        "Текст прочитан по нотам с сайта автора: голос дан, чтобы нести свет и любовь, «верить музыке», «Свободная птица». Нет мата. Предварительно без ограничений по содержанию. Диапазон по партитуре не снимался.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/gimn_konkursa__svobodnaja_ptica_.pdf"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen"],
+    purposes: ["pleasure", "lessons", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    performer: "Вдохновение",
+    performanceFormat: ["choir", "ensemble"],
+    eventTags: ["vocalContest", "schoolConcert"],
+    ...petryashevaFiles("gimn_konkursa__svobodnaja_ptica_"),
+  }),
+  song({
+    id: "petryasheva-ne-bylo-voyny",
+    title: "Я хочу, чтобы не было войны",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["tender", "calm"],
+    version: "Музыка и слова Анны Петряшевой. Ноты на официальном сайте помечены знаком РАО.",
+    learningTasks: ["ясный текст", "выразительность"],
+    infoSource: {
+      summary:
+        "Текст прочитан по нотам автора: ордена прадеда, память о войне, вечный огонь, желание, чтобы не было войны. Нет мата. Предварительно без ограничений по содержанию как детская песня о мире; это не боевая песня взрослых исполнителей.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/ja_hochu_chtobi_ne_bilo_vojni.pdf"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    eventTags: ["schoolConcert", "themedEvent"],
+    ...petryashevaFiles("ja_hochu_chtobi_ne_bilo_vojni"),
+  }),
+  song({
+    id: "petryasheva-mama-papa",
+    title: "Мама и папа",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["tender", "joyful"],
+    version: "Музыка и слова Анны Петряшевой; на сайте указаны исполнители Виктория и Андрей, г. Гусь-Хрустальный.",
+    learningTasks: ["ясный текст", "спокойная мелодия"],
+    infoSource: {
+      summary:
+        "Текст прочитан по нотам автора © 2025: первые шаги и слова, «мама, папа», любовь в квартире, «вас дороже в мире нет». Нет мата и взрослой романтики. Предварительно без ограничений по содержанию.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/mama_i_papa.pdf"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preschool", "primary", "preteen"],
+    purposes: ["pleasure", "lessons", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    performer: "Виктория и Андрей",
+    performanceFormat: ["duet", "solo"],
+    eventTags: ["family", "matinee", "schoolConcert"],
+    ...petryashevaFiles("mama_i_papa"),
+  }),
+  song({
+    id: "petryasheva-bulochka",
+    title: "Булочка с творогом",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["joyful"],
+    version: "Слова и музыка Анны Петряшевой; на сайте указан исполнитель Артём Морозов.",
+    learningTasks: ["ясный текст", "простая повторная мелодия"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан по официальному .doc автора 2026-12-18: магазин, сдобная булка, припев про булочку с творогом и яблочный сок. Нет мата, романтики и насилия. Предварительно без ограничений по содержанию. Диапазон по нотам не снимался.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/bulochka_s_tvorogom.pdf", "https://petryasheva.ru/media/words/bulochka_s_tvorogom.doc"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preschool", "primary"],
+    purposes: ["pleasure", "lessons"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    performer: "Артём Морозов",
+    eventTags: ["matinee", "family"],
+    ...petryashevaFiles("bulochka_s_tvorogom"),
+  }),
+  song({
+    id: "petryasheva-brat-sestra",
+    title: "Брат и сестра",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["joyful", "tender"],
+    version: "Слова и музыка Анны Петряшевой; на сайте указан дуэт «Веснушки».",
+    learningTasks: ["дуэтная подача", "ясный текст"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан по официальному .doc автора 2026-12-18: дуэт брата и сестры, объятия, конфеты, «папа, мама, сестра и я». Нет мата и взрослой романтики. Предварительно без ограничений по содержанию.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/_brat_i_sestra_.pdf", "https://petryasheva.ru/media/words/_brat_i_sestra_.doc"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    performer: "дуэт «Веснушки»",
+    performanceFormat: ["duet"],
+    eventTags: ["family", "schoolConcert"],
+    ...petryashevaFiles("_brat_i_sestra_"),
+  }),
+  song({
+    id: "petryasheva-lunnyy-lev",
+    title: "Лунный Лев",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["tender", "calm"],
+    version: "Слова и музыка Анны Петряшевой; на сайте указана исполнительница Пелагея Лихачева.",
+    learningTasks: ["спокойная мелодия"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан по официальному .doc автора 2026-12-18: фантазийный Лунный Лев, дежурство на Луне, дружба. Есть обращение к «грустным людям», без мата и взрослой романтики. Предварительно без ограничений по содержанию.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/lunnij_lev.pdf", "https://petryasheva.ru/media/words/lunnij_lev.doc"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preschool", "primary"],
+    purposes: ["pleasure", "lessons"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    performer: "Пелагея Лихачева",
+    eventTags: ["matinee"],
+    ...petryashevaFiles("lunnij_lev"),
+  }),
+  song({
+    id: "petryasheva-esli-za-ruki",
+    title: "Если мы возьмёмся за руки",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["tender", "joyful"],
+    version: "Слова и музыка Анны Петряшевой по карточке авторского каталога.",
+    learningTasks: ["совместное пение", "ясный текст"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан по официальному .doc автора 2026-12-18: новый друг, взяться за руки, радуга, «пламя яркое любви» в контексте дружбы, не взрослая любовная линия. Нет мата. Предварительно без ограничений по содержанию.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/esli_mi_vozmemsja_za_ruki.pdf", "https://petryasheva.ru/media/words/esli_mi_vozmemsja_za_ruki.doc"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    eventTags: ["schoolConcert", "family"],
+    ...petryashevaFiles("esli_mi_vozmemsja_za_ruki"),
+  }),
+  song({
+    id: "petryasheva-idu-vperyod",
+    title: "Иду вперёд!",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["energetic", "joyful"],
+    version:
+      "Музыка и слова Анны Петряшевой. На странице «Песни для Детского Евровидения» указан полуфинал национального отбора 2019, исполнитель Илья Лазарев.",
+    learningTasks: ["ритм", "выразительность"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан по официальному .doc автора 2026-12-18: моря, двери, путь к мечте, «иду вперёд», «каждый мой враг — дорога к хорошим друзьям» как метафора, без сцен насилия. Нет мата. Предварительно без ограничений по содержанию.",
+      urls: ["https://petryasheva.ru/contest_songs", "https://petryasheva.ru/media/note/idu_vperjod.pdf", "https://petryasheva.ru/media/words/idu_vperjod.doc"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preteen", "teen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    performer: "Илья Лазарев",
+    eventTags: ["vocalContest", "schoolConcert"],
+    ...petryashevaFiles("idu_vperjod"),
+  }),
+  song({
+    id: "petryasheva-vmeste",
+    title: "Вместе",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["joyful", "tender"],
+    version:
+      "Музыка и слова Анны Петряшевой. На странице «Песни для Детского Евровидения» указан полуфинал 2020, исполнительница Полина Етчик. Не путать с «Вместе весело шагать» Шаинского.",
+    learningTasks: ["ясный текст", "совместное пение"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан по официальному .doc автора 2026-12-18: друзья, дождь, «не торопись взрослеть», совместная мечта. Нет мата и любовной линии взрослых. Предварительно без ограничений по содержанию.",
+      urls: ["https://petryasheva.ru/contest_songs", "https://petryasheva.ru/media/note/vmeste.pdf", "https://petryasheva.ru/media/words/vmeste.doc"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "Анна Петряшева",
+    performer: "Полина Етчик",
+    eventTags: ["vocalContest", "schoolConcert"],
+    ...petryashevaFiles("vmeste"),
+  }),
+  song({
+    id: "petryasheva-naydu-put",
+    title: "Я найду путь",
+    artist: "Анна Петряшева",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["energetic", "tender"],
+    version: "Музыка Анны Петряшевой; слова И. Филимоновой и Анны Петряшевой по официальному файлу автора.",
+    learningTasks: ["выразительность"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан по официальному .doc 2026-12-18: звёздная дорога, рискнуть, песня зовёт к звёздам. Нет мата и взрослой романтики. На титуле файла указаны слова И. Филимоновой и А. Петряшевой. Предварительно без ограничений по содержанию.",
+      urls: ["https://petryasheva.ru/songs", "https://petryasheva.ru/media/note/ja_najdu_put.pdf", "https://petryasheva.ru/media/words/ja_najdu_put.doc"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preteen", "teen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Анна Петряшева",
+    lyricist: "И. Филимонова и Анна Петряшева",
+    eventTags: ["vocalContest", "schoolConcert"],
+    ...petryashevaFiles("ja_najdu_put"),
+  }),
+  song({
+    id: "olhanskiy-moya-semya",
+    title: "Моя семья",
+    artist: "Анастасия Карманова",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["tender", "calm"],
+    version:
+      "Музыка Алексея Ольханского, слова Арины Лучиной; титульное исполнение Анастасии Кармановой. Не путать с другими песнями «Мама».",
+    learningTasks: ["ясный текст", "легато"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на сайте авторов: дом, тепло, «счастливый берег детства», благодарность родителям. Нет мата. Предварительно без ограничений по содержанию. Заявленный авторами диапазон в вокальные поля каталога не переносился.",
+      urls: ["https://olhanskiy.ru/songs/moya-semya.html"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen"],
+    purposes: ["pleasure", "lessons", "performance"],
+    composer: "Алексей Ольханский",
+    lyricist: "Арина Лучина",
+    performer: "Анастасия Карманова",
+    eventTags: ["family", "schoolConcert"],
+    materials: olhanskiyMaterials("https://olhanskiy.ru/songs/moya-semya.html"),
+  }),
+  song({
+    id: "olhanskiy-papa-yozhik",
+    title: "Папа-Ёжик",
+    artist: "дуэт «Веснушки»",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["joyful"],
+    version:
+      "Музыка Алексея Ольханского, слова Елены Олейник и Алексея Ольханского; титульное исполнение дуэта «Веснушки».",
+    learningTasks: ["ритм", "ясный текст"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на сайте авторов: папа готовит завтрак, теряется в магазине, «самый добрый и хороший». Есть рэп-вставка про палатку и игры. Нет мата. Предварительно без ограничений по содержанию.",
+      urls: ["https://olhanskiy.ru/songs/papa-yozhik.html"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preschool", "primary"],
+    purposes: ["pleasure", "performance"],
+    composer: "Алексей Ольханский",
+    lyricist: "Елена Олейник и Алексей Ольханский",
+    performer: "дуэт «Веснушки»",
+    performanceFormat: ["duet", "ensemble"],
+    eventTags: ["family", "matinee", "vocalContest"],
+    materials: olhanskiyMaterials("https://olhanskiy.ru/songs/papa-yozhik.html"),
+  }),
+  song({
+    id: "olhanskiy-ryba-solntse",
+    title: "Рыба-солнце",
+    artist: "ансамбль «Ай scream»",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["joyful"],
+    version:
+      "Музыка Алексея Ольханского, слова Тамары Нестеровой; запись ансамбля «Ай scream» (Нижний Новгород).",
+    learningTasks: ["ритм", "совместное пение"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на сайте авторов: дети, лето, объятия мамы и папы, желание мира без войны, рыба-солнце. Нет мата. Предварительно без ограничений по содержанию. Заявленный авторами диапазон в каталог не переносился.",
+      urls: ["https://olhanskiy.ru/songs/riba-solnce.html"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preschool", "primary"],
+    purposes: ["pleasure", "performance"],
+    composer: "Алексей Ольханский",
+    lyricist: "Тамара Нестерова",
+    performer: "ансамбль «Ай scream»",
+    performanceFormat: ["ensemble", "solo"],
+    eventTags: ["matinee", "family", "vocalContest"],
+    materials: olhanskiyMaterials("https://olhanskiy.ru/songs/riba-solnce.html"),
+  }),
 ];
 
 export const STAGE1_NEW_SONG_IDS = [
@@ -2529,3 +2918,21 @@ export const STAGE1_NEW_SONG_IDS = [
   "kino-peremen",
   "kino-gruppa-krovi",
 ] as const;
+
+export const STAGE1B_NEW_SONG_IDS = [
+  "petryasheva-svobodnaya-ptica",
+  "petryasheva-ne-bylo-voyny",
+  "petryasheva-mama-papa",
+  "petryasheva-bulochka",
+  "petryasheva-brat-sestra",
+  "petryasheva-lunnyy-lev",
+  "petryasheva-esli-za-ruki",
+  "petryasheva-idu-vperyod",
+  "petryasheva-vmeste",
+  "petryasheva-naydu-put",
+  "olhanskiy-moya-semya",
+  "olhanskiy-papa-yozhik",
+  "olhanskiy-ryba-solntse",
+] as const;
+
+export const ADDED_SONG_IDS = [...STAGE1_NEW_SONG_IDS, ...STAGE1B_NEW_SONG_IDS] as const;

@@ -362,6 +362,22 @@ h2 {
   font-weight: 700;
 }
 
+.material-access-free {
+  color: #2f6b4f;
+  font-weight: 650;
+}
+
+.material-access-paid {
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.material-access-unchecked,
+.material-access-registration {
+  color: var(--muted);
+  font-weight: 650;
+}
+
 @media (max-width: 640px) {
   .app {
     width: calc(100% - 20px);

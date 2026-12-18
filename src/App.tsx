@@ -59,7 +59,7 @@ function MaterialLinks({ title, links }: { title: string; links: MaterialLink[] 
               {link.label}
             </a>
             {" — "}
-            {MATERIAL_ACCESS_LABEL[link.access]}
+            <span className={`material-access material-access-${link.access}`}>{MATERIAL_ACCESS_LABEL[link.access]}</span>
             {link.note ? `. ${link.note}` : ""}
           </li>
         ))}
@@ -144,7 +144,7 @@ function SheetLinks({ item }: { item: RankedSong }) {
             {sheetLinkLabel(source)}
           </a>
           {" — "}
-          {sheetCaption(source)}
+          <span className={`material-access material-access-${source.access}`}>{sheetCaption(source)}</span>
         </li>
       ))}
       {item.instrumentalSheets.map((source) => (

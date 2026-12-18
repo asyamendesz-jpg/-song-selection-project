@@ -1,6 +1,8 @@
 node_modules
 dist
 tmp
+tmp-*.html
+tmp-*.ts
 backup
 .DS_Store
 *.local

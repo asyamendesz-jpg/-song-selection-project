@@ -231,6 +231,23 @@ describe("Word export", () => {
 
     const empty = matchSongs(
       base({
+        age: "30",
+        genres: ["bard"],
+        languages: ["ru"],
+        moods: ["calm"],
+        sheetFilter: "vocal",
+      }),
+    );
+    expect(empty.songs).toHaveLength(0);
+    const emptyXml = zipEntry(await buildPlaylistDocxBuffer(empty, new Date(2026, 9, 31)), "word/document.xml");
+    expect(emptyXml).toContain("Совпадений не нашлось");
+    expect(empty.emptyReasons.every((line) => emptyXml.includes(line))).toBe(true);
+    expect(emptyXml).toContain("вокальными нотами");
+    expect(emptyXml).toContain("идеи репертуара");
+    expect(emptyXml).toContain("автоматически не меняется");
+
+    const kidsFree = matchSongs(
+      base({
         age: "11",
         genres: ["children"],
         languages: ["ru"],
@@ -238,13 +255,10 @@ describe("Word export", () => {
         sheetFilter: "freeVocal",
       }),
     );
-    expect(empty.songs).toHaveLength(0);
-    const emptyXml = zipEntry(await buildPlaylistDocxBuffer(empty, new Date(2026, 9, 31)), "word/document.xml");
-    expect(emptyXml).toContain("Совпадений не нашлось");
-    expect(empty.emptyReasons.every((line) => emptyXml.includes(line))).toBe(true);
-    expect(emptyXml).toContain("бесплатными вокальными нотами");
-    expect(emptyXml).toContain("идеи репертуара");
-    expect(emptyXml).toContain("автоматически не меняется");
+    expect(kidsFree.songs.map((item) => item.song.id)).toContain("petryasheva-svobodnaya-ptica");
+    const kidsFreeXml = zipEntry(await buildPlaylistDocxBuffer(kidsFree, new Date(2026, 9, 31)), "word/document.xml");
+    expect(kidsFreeXml).toContain("Свободная птица");
+    expect(kidsFreeXml).toContain("Открыть бесплатные ноты");
 
     const ruAdultFree = matchSongs(
       base({

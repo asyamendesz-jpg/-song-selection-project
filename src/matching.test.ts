@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CATALOG } from "./data/catalog";
+import { CATALOG, STAGE1_NEW_SONG_IDS } from "./data/catalog";
+import { applyExtraMaterialFilters } from "./logic/materials";
 import { resolveOtherLanguageCode } from "./data/languages";
 import {
   AUDIENCE_PRIMARY_NOTE,
@@ -70,7 +71,9 @@ describe("quiz flow", () => {
 
 describe("catalog honesty", () => {
   it("contains 68 real songs, Adele, and no fictional studio acts", () => {
-    expect(CATALOG).toHaveLength(82);
+    expect(CATALOG).toHaveLength(82 + STAGE1_NEW_SONG_IDS.length);
+    const original = CATALOG.filter((song) => !(STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id));
+    expect(original).toHaveLength(82);
     expect(CATALOG.some((song) => song.id === "adele-someone")).toBe(true);
     expect(CATALOG.every((song) => song.artist !== "Учебная студия Подборщика")).toBe(true);
     expect(CATALOG.every((song) => song.artist !== "Song Picker Studio")).toBe(true);
@@ -892,7 +895,18 @@ describe("matching", () => {
     expect(primarySongs(adult).map((item) => item.song.id)).toContain("frozen-otpusti");
     expect(primarySongs(adult).map((item) => item.song.id)).toContain("shainsky-vmeste");
     expect(adult.songs.every((item) => item.song.id !== "shainsky-antoshka")).toBe(true);
-    expect(songsForScreen(adult, false).map((item) => item.song.id)).toEqual(
+    const adultOriginal = matchSongs(
+      base({
+        age: "35",
+        genres: ["pop"],
+        languages: ["ru"],
+        moods: ["surprise"],
+        purpose: "lessons",
+        sheetFilter: "any",
+      }),
+      CATALOG.filter((song) => !(STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id)),
+    );
+    expect(songsForScreen(adultOriginal, false).map((item) => item.song.id)).toEqual(
       expect.arrayContaining(["pugacheva-pozovi", "blanter-katyusha"]),
     );
     expect(extraSongs(adult)).toHaveLength(0);
@@ -1135,5 +1149,68 @@ describe("matching", () => {
         true,
       );
     }
+  });
+
+  it("keeps original ranking on the previous 82 songs and adds verified stage-1 cards", () => {
+    const original = CATALOG.filter((song) => !(STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id));
+    const originalIds = new Set(original.map((song) => song.id));
+    expect(originalIds.has("nargiz-nas-byut")).toBe(true);
+    expect(originalIds.has("pakhmutova-kak-molody")).toBe(false);
+    expect(new Set(STAGE1_NEW_SONG_IDS).size).toBe(STAGE1_NEW_SONG_IDS.length);
+    expect(CATALOG.filter((song) => (STAGE1_NEW_SONG_IDS as readonly string[]).includes(song.id))).toHaveLength(
+      STAGE1_NEW_SONG_IDS.length,
+    );
+
+    const answers = base({
+      age: "35",
+      genres: ["pop"],
+      languages: ["ru"],
+      moods: ["surprise"],
+      purpose: "lessons",
+      sheetFilter: "any",
+    });
+    const onOriginal = matchSongs(answers, original);
+    const onFull = matchSongs(answers);
+    expect(onOriginal.songs.map((item) => item.song.id)).toEqual(
+      matchSongs(answers, original).songs.map((item) => item.song.id),
+    );
+    expect(onFull.songs.some((item) => item.song.id === "pakhmutova-kak-molody")).toBe(true);
+    expect(onFull.songs.some((item) => item.song.id === "tukhmanov-den-pobedy")).toBe(true);
+
+    const eleven = matchSongs(
+      base({
+        age: "11",
+        genres: ["pop"],
+        languages: ["ru"],
+        moods: ["surprise"],
+        purpose: "lessons",
+        sheetFilter: "any",
+      }),
+    );
+    expect(eleven.songs.every((item) => item.song.editorialAge.lyricAge === "all")).toBe(true);
+    expect(eleven.songs.every((item) => item.song.id !== "kino-gruppa-krovi")).toBe(true);
+    expect(eleven.songs.every((item) => item.song.id !== "kino-peremen")).toBe(true);
+
+    const molody = CATALOG.find((song) => song.id === "pakhmutova-kak-molody");
+    expect(molody?.composer).toBe("Александра Пахмутова");
+    expect(molody?.lyricist).toBe("Николай Добронравов");
+    expect(molody?.performer).toBe("Александр Градский");
+    expect(molody?.artist).toBe("А. Пахмутова / Н. Добронравов");
+    expect(molody?.materials?.lyrics?.[0]?.access).toBe("free");
+
+    const chunga = CATALOG.find((song) => song.id === "shainsky-chunga");
+    expect(chunga?.composer).toBeUndefined();
+    expect(chunga?.performer).toBeUndefined();
+
+    const lyricsOnly = applyExtraMaterialFilters(onFull.songs, ["lyrics"]);
+    expect(lyricsOnly.length).toBeGreaterThan(0);
+    expect(lyricsOnly.every((item) => item.song.materials?.lyrics && item.song.materials.lyrics.length > 0)).toBe(true);
+    const notesAndLyrics = applyExtraMaterialFilters(onFull.songs, ["notes", "lyrics"]);
+    expect(notesAndLyrics.every((item) => item.sheets.length > 0 || (item.song.materials?.sheets?.length ?? 0) > 0)).toBe(
+      true,
+    );
+    expect(notesAndLyrics.every((item) => (item.song.materials?.lyrics?.length ?? 0) > 0)).toBe(true);
+    const unchanged = applyExtraMaterialFilters(onFull.songs, []);
+    expect(unchanged.map((item) => item.song.id)).toEqual(onFull.songs.map((item) => item.song.id));
   });
 });

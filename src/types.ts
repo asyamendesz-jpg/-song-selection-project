@@ -100,6 +100,36 @@ export type SheetFormat = "single" | "collection";
 
 export type SheetFilter = "any" | "vocal" | "freeVocal";
 
+/** Дополнительный фильтр на экране результатов; не шаг анкеты. */
+export type ExtraMaterialFilter = "notes" | "backing" | "lyrics" | "recording";
+
+export type MaterialAccess = "free" | "paid" | "unchecked";
+
+export interface MaterialLink {
+  url: string;
+  label: string;
+  access: MaterialAccess;
+  checkedAt: string;
+  note?: string;
+}
+
+export interface SongMaterials {
+  sheets?: MaterialLink[];
+  backing?: MaterialLink[];
+  lyrics?: MaterialLink[];
+  recording?: MaterialLink[];
+}
+
+export type PerformanceFormat = "solo" | "duet" | "ensemble" | "choir";
+
+export type EventTag =
+  | "vocalContest"
+  | "schoolConcert"
+  | "matinee"
+  | "graduation"
+  | "family"
+  | "themedEvent";
+
 export interface SheetMusicSource {
   url: string;
   publisher: string;
@@ -155,6 +185,13 @@ export interface Song {
   };
   purposes: Purpose[];
   notes?: string;
+  /** Не выводится из поля artist. */
+  composer?: string;
+  lyricist?: string;
+  performer?: string;
+  materials?: SongMaterials;
+  performanceFormat?: PerformanceFormat[];
+  eventTags?: EventTag[];
 }
 
 export interface Answers {

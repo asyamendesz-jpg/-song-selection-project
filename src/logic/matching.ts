@@ -643,6 +643,22 @@ export function formatPlaylist(result: MatchResult): string {
       lines.push(`   ${sheetCaption(source)}. Не вокальные ноты для пения.`);
       lines.push(`   ${source.versionNote}`);
     });
+    const song = item.song;
+    if (song.composer) lines.push(`   Композитор: ${song.composer}`);
+    if (song.lyricist) lines.push(`   Автор текста: ${song.lyricist}`);
+    if (song.performer) lines.push(`   Исполнитель: ${song.performer}`);
+    if (song.materials?.backing?.length) {
+      lines.push("   Минусовка:");
+      song.materials.backing.forEach((link) => lines.push(`   ${link.label}: ${link.url}`));
+    }
+    if (song.materials?.lyrics?.length) {
+      lines.push("   Текст песни:");
+      song.materials.lyrics.forEach((link) => lines.push(`   ${link.label}: ${link.url}`));
+    }
+    if (song.materials?.recording?.length) {
+      lines.push("   Запись исполнения:");
+      song.materials.recording.forEach((link) => lines.push(`   ${link.label}: ${link.url}`));
+    }
     lines.push("   Почему в подборке:");
     item.reasons.forEach((r) => lines.push(`   — ${r.text}`));
     if (item.practice.length) {

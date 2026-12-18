@@ -1,4 +1,14 @@
-import type { EditorialAge, LyricAge, LyricReview, SheetFormat, SheetKind, SheetMusicSource, Song } from "../types";
+import type {
+  EditorialAge,
+  LyricAge,
+  LyricReview,
+  MaterialAccess,
+  MaterialLink,
+  SheetFormat,
+  SheetKind,
+  SheetMusicSource,
+  Song,
+} from "../types";
 
 const EDITORIAL_NOTE =
   "Предварительная редакторская оценка уместности текста, не официальная маркировка и не оценка голоса.";
@@ -31,6 +41,7 @@ function song(
 }
 
 const SHEET_CHECKED = "2026-10-31";
+const STAGE1_CHECKED = "2026-12-18";
 
 /** visualCheck: "pages-readable" только после просмотра страниц этой песни, не после открытия PDF. */
 function sheet(
@@ -61,6 +72,21 @@ function sheet(
     ...(source.collectionPdfPage != null ? { collectionPdfPage: source.collectionPdfPage } : {}),
     ...(source.collectionPrintPage != null ? { collectionPrintPage: source.collectionPrintPage } : {}),
     ...(source.visualCheck ? { visualCheck: source.visualCheck } : {}),
+  };
+}
+
+function material(
+  url: string,
+  label: string,
+  access: MaterialAccess,
+  note?: string,
+): MaterialLink {
+  return {
+    url,
+    label,
+    access,
+    checkedAt: STAGE1_CHECKED,
+    ...(note ? { note } : {}),
   };
 }
 
@@ -2005,6 +2031,8 @@ export const CATALOG: Song[] = [
     editorialAge: age("all"),
     audienceHint: ["preteen", "teen"],
     purposes: ["pleasure", "lessons", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Николай Добронравов",
   }),
   song({
     id: "nargiz-nas-byut",
@@ -2050,4 +2078,454 @@ export const CATALOG: Song[] = [
     ],
     purposes: ["pleasure", "karaoke", "performance"],
   }),
+  song({
+    id: "pakhmutova-kak-molody",
+    title: "Как молоды мы были",
+    artist: "А. Пахмутова / Н. Добронравов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["tender", "dramatic"],
+    version:
+      "Песня Александры Пахмутовой на стихи Николая Добронравова (1975) для фильма «Моя любовь на третьем курсе»; известная запись Александра Градского (1976), лауреат «Песни-77». Не детская песня.",
+    learningTasks: ["выразительность", "длинная фраза"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на странице официального сайта Пахмутовой (исполнение Градского): юность, искренняя любовь, вера в себя, «ничто на Земле не проходит бесследно». Нет мата и откровенных сцен. Предварительно 12plus из‑за взрослой ностальгии и любовной темы, не из‑за запретного содержания. Вокальные ноты конкретной версии не найдены: карточка Note-Store по шаблонному адресу вернула 404.",
+      urls: [
+        "https://ru.wikipedia.org/wiki/Как_молоды_мы_были",
+        "https://pakhmutova.ru/songs/gradsky.shtml",
+      ],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Николай Добронравов",
+    performer: "Александр Градский",
+    eventTags: ["vocalContest"],
+    materials: {
+      lyrics: [
+        material(
+          "https://pakhmutova.ru/songs/gradsky.shtml",
+          "Текст на официальном сайте А. Н. Пахмутовой",
+          "free",
+          "Страница с текстами песен в исполнении Александра Градского. Ноты на этой странице как отдельный вокальный комплект не подтверждались.",
+        ),
+      ],
+    },
+  }),
+  song({
+    id: "pakhmutova-nadezhda",
+    title: "Надежда",
+    artist: "А. Пахмутова / Н. Добронравов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["tender", "calm"],
+    version:
+      "Песня Александры Пахмутовой на стихи Николая Добронравова (1971); инципит «Светит незнакомая звезда…». Известные исполнения: Юрий Пузырёв, Эдита Пьеха, Анна Герман, Муслим Магомаев, Лев Лещенко. Не гимн детского сада.",
+    learningTasks: ["спокойная мелодия", "ясный текст"],
+    infoSource: {
+      summary:
+        "Текст прочитан по энциклопедической статье и по странице официального сайта Пахмутовой (раздел Толкуновой/связанные публикации): разлука, ожидание, надежда как «компас». Нет мата. Предварительно без ограничений по содержанию; аудитория взрослая и подростковая, не малышовый репертуар. Вокальные ноты конкретной версии не проверялись.",
+      urls: [
+        "https://ru.wikipedia.org/wiki/Надежда_(песня)",
+        "https://pakhmutova.ru/songs/tolkunov.shtml",
+      ],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["teen", "lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Николай Добронравов",
+    eventTags: ["schoolConcert"],
+    materials: {
+      lyrics: [
+        material(
+          "https://pakhmutova.ru/songs/tolkunov.shtml",
+          "Текст на официальном сайте А. Н. Пахмутовой",
+          "free",
+        ),
+      ],
+    },
+  }),
+  song({
+    id: "pakhmutova-nezhnost",
+    title: "Нежность",
+    artist: "А. Пахмутова / С. Гребенников, Н. Добронравов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["tender", "calm"],
+    version:
+      "Песня Александры Пахмутовой на стихи Сергея Гребенникова и Николая Добронравова (1965); цикл «Обнимая небо». Известная запись Майи Кристалинской; тема фильма «Три тополя на Плющихе».",
+    learningTasks: ["выразительность", "спокойная мелодия"],
+    infoSource: {
+      summary:
+        "Содержание сверено по энциклопедической статье: ожидание лётчика, «опустела без тебя земля», обращение к Экзюпери. Нет мата. Предварительно 12plus из‑за взрослой любовной разлуки и позднейшего траурного бытования, не из‑за запретных сцен. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://ru.wikipedia.org/wiki/Нежность_(песня)"],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Сергей Гребенников и Николай Добронравов",
+    performer: "Майя Кристалинская",
+  }),
+  song({
+    id: "pakhmutova-stary-klen",
+    title: "Старый клён",
+    artist: "А. Пахмутова / М. Матусовский",
+    language: "ru",
+    genres: ["pop", "musical"],
+    moods: ["tender", "joyful"],
+    version:
+      "Песня Александры Пахмутовой на стихи Михаила Матусовского для фильма «Девчата» (1961). В фильме исполнили Люсьена Овчинникова и Николай Погодин. Также известна как «Отчего гармонь поёт».",
+    learningTasks: ["ясный текст", "дуэтная подача"],
+    infoSource: {
+      summary:
+        "Прочитаны куплеты, приведённые в энциклопедической статье: клён стучит в стекло, прогулка с друзьями, улыбка, светлое настроение. Нет мата и взрослой эротики. Предварительно без ограничений по содержанию. Формат дуэта указан по исполнению в фильме, не как единственно возможный.",
+      urls: ["https://ru.wikipedia.org/wiki/Старый_клён"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["teen", "lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Михаил Матусовский",
+    performer: "Люсьена Овчинникова и Николай Погодин",
+    performanceFormat: ["duet", "solo"],
+    eventTags: ["family", "schoolConcert"],
+  }),
+  song({
+    id: "pakhmutova-gagarin",
+    title: "Знаете, каким он парнем был",
+    artist: "А. Пахмутова / Н. Добронравов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["tender", "dramatic"],
+    version:
+      "Песня из цикла «Созвездие Гагарина» Александры Пахмутовой и Николая Добронравова; первый исполнитель Юрий Гуляев, «Песня-71».",
+    learningTasks: ["ясный текст", "выразительность"],
+    infoSource: {
+      summary:
+        "Прочитаны зачин и припев, приведённые в энциклопедической статье: «Знаете, каким он парнем был», «Поехали!», сравнение полёта с «Вдоль по Питерской». Тема — память о Юрии Гагарине. Нет мата. Предварительно 12plus из‑за темы гибели и гражданской патетики, не из‑за запретного словаря. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://ru.wikipedia.org/wiki/Знаете,_каким_он_парнем_был"],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["teen", "lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Николай Добронравов",
+    performer: "Юрий Гуляев",
+    eventTags: ["themedEvent", "schoolConcert"],
+  }),
+  song({
+    id: "pakhmutova-do-svidaniya",
+    title: "До свиданья, Москва",
+    artist: "А. Пахмутова / Н. Добронравов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["tender", "joyful"],
+    version:
+      "Песня Александры Пахмутовой на стихи Николая Добронравова (1980) к закрытию Олимпийских игр в Москве; текст на официальном сайте в разделе исполнений Валентины Толкуновой.",
+    learningTasks: ["ясный текст", "спокойная мелодия"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на официальном сайте Пахмутовой: прощание с Олимпиадой, Миша, пожелание успеха и новой встречи. Нет мата и любовной линии. Предварительно без ограничений по содержанию. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://pakhmutova.ru/songs/tolkunov.shtml"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preteen", "teen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Николай Добронравов",
+    eventTags: ["themedEvent", "schoolConcert"],
+    materials: {
+      lyrics: [
+        material(
+          "https://pakhmutova.ru/songs/tolkunov.shtml",
+          "Текст на официальном сайте А. Н. Пахмутовой",
+          "free",
+        ),
+      ],
+    },
+  }),
+  song({
+    id: "pakhmutova-melodiya",
+    title: "Мелодия",
+    artist: "А. Пахмутова / Н. Добронравов",
+    language: "ru",
+    genres: ["pop", "classical"],
+    moods: ["tender", "dramatic"],
+    version:
+      "Песня Александры Пахмутовой на стихи Николая Добронравова (1973); текст на официальном сайте в разделе исполнений Александра Градского.",
+    learningTasks: ["выразительность", "длинная фраза"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на официальном сайте Пахмутовой: «Ты моя мелодия», Орфей, утрата и просьба вернуть мелодию любви. Нет мата. Предварительно 12plus из‑за взрослой любовной разлуки. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://pakhmutova.ru/songs/gradsky.shtml"],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Николай Добронравов",
+    performer: "Александр Градский",
+    materials: {
+      lyrics: [
+        material(
+          "https://pakhmutova.ru/songs/gradsky.shtml",
+          "Текст на официальном сайте А. Н. Пахмутовой",
+          "free",
+        ),
+      ],
+    },
+  }),
+  song({
+    id: "pakhmutova-vanya",
+    title: "Ваня",
+    artist: "А. Пахмутова / Н. Добронравов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["tender"],
+    version:
+      "Песня Александры Пахмутовой на стихи Николая Добронравова (1998); текст на официальном сайте в разделе исполнений Валентины Толкуновой.",
+    learningTasks: ["ясный текст", "выразительность"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на официальном сайте Пахмутовой: обращение к Ване, свидание, совместная жизнь, готовность защитить Русь. Нет мата и откровенных сцен. Предварительно 12plus из‑за взрослой любовной линии. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://pakhmutova.ru/songs/tolkunov.shtml"],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Николай Добронравов",
+    performer: "Валентина Толкунова",
+    eventTags: ["family"],
+    materials: {
+      lyrics: [
+        material(
+          "https://pakhmutova.ru/songs/tolkunov.shtml",
+          "Текст на официальном сайте А. Н. Пахмутовой",
+          "free",
+        ),
+      ],
+    },
+  }),
+  song({
+    id: "pakhmutova-goryachiy-sneg",
+    title: "Горячий снег",
+    artist: "А. Пахмутова / М. Львов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["dramatic"],
+    version:
+      "Песня Александры Пахмутовой на стихи Михаила Львова (1974); текст в подборке «Избранные песни» (1989) на официальном сайте.",
+    learningTasks: ["выразительность"],
+    infoSource: {
+      summary:
+        "Полный текст прочитан на официальном сайте Пахмутовой: Сталинград, шинели, танки, «горячий снег, кровавый снег», память о войне. Нет мата. Предварительно 12plus из‑за военной гибели, не как детская песня. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://pakhmutova.ru/songs/izbr1989.shtml"],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["teen", "lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Александра Пахмутова",
+    lyricist: "Михаил Львов",
+    eventTags: ["themedEvent", "schoolConcert"],
+    materials: {
+      lyrics: [
+        material(
+          "https://pakhmutova.ru/songs/izbr1989.shtml",
+          "Текст на официальном сайте А. Н. Пахмутовой",
+          "free",
+        ),
+      ],
+    },
+  }),
+  song({
+    id: "tukhmanov-den-pobedy",
+    title: "День Победы",
+    artist: "Д. Тухманов / В. Харитонов",
+    language: "ru",
+    genres: ["pop"],
+    moods: ["dramatic", "tender"],
+    version:
+      "Песня Давида Тухманова на слова Владимира Харитонова (1975). Широко известна в исполнении Льва Лещенко; лауреат «Песни-75». Не марш без слов.",
+    learningTasks: ["ясный текст", "устойчивая интонация"],
+    infoSource: {
+      summary:
+        "Куплет и припев приведены в энциклопедической статье: далёкий день Победы, обгорелые вёрсты, «порохом пропах», «праздник с сединою на висках», «радость со слезами на глазах». Нет мата. Предварительно 12plus из‑за военной темы и образов гибели, не малышовый репертуар. Вокальные ноты в каталог не добавлены: печатные издания 1978 года существуют по библиографии, рабочая интернет-ссылка на вокальный комплект не проверялась.",
+      urls: ["https://ru.wikipedia.org/wiki/День_Победы_(песня)"],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["teen", "lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Давид Тухманов",
+    lyricist: "Владимир Харитонов",
+    performer: "Лев Лещенко",
+    eventTags: ["themedEvent", "schoolConcert"],
+  }),
+  song({
+    id: "basner-rodina",
+    title: "С чего начинается Родина",
+    artist: "В. Баснер / М. Матусовский",
+    language: "ru",
+    genres: ["pop", "musical"],
+    moods: ["tender", "calm"],
+    version:
+      "Песня Вениамина Баснера на стихи Михаила Матусовского из фильма «Щит и меч» (1967); исполнение Марка Бернеса.",
+    learningTasks: ["ясный текст", "спокойная мелодия"],
+    infoSource: {
+      summary:
+        "Первый куплет приведён в энциклопедической статье: букварь, товарищи, песня матери, то, что «никому не отнять». Нет мата и любовной линии. Предварительно без ограничений по содержанию. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://ru.wikipedia.org/wiki/С_чего_начинается_Родина"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen", "teen", "adult"],
+    purposes: ["pleasure", "performance", "lessons"],
+    composer: "Вениамин Баснер",
+    lyricist: "Михаил Матусовский",
+    performer: "Марк Бернес",
+    eventTags: ["schoolConcert", "themedEvent"],
+  }),
+  song({
+    id: "ostrovsky-solntse",
+    title: "Пусть всегда будет солнце",
+    artist: "А. Островский / Л. Ошанин",
+    language: "ru",
+    genres: ["children", "pop"],
+    moods: ["joyful", "tender"],
+    version:
+      "Песня Аркадия Островского на слова Льва Ошанина (1962). Известные исполнения: Майя Кристалинская, Тамара Миансарова. Припев восходит к детскому четверостишию «Пусть всегда будет солнце…».",
+    learningTasks: ["ясный текст", "простая повторная мелодия"],
+    infoSource: {
+      summary:
+        "Припев и история текста сверены по энциклопедической статье: солнце, небо, мама, «пусть всегда буду я»; мир и детство. Нет мата. Предварительно без ограничений по содержанию. Упоминаются хоровые исполнения; это не проверка конкретной хоровой партитуры.",
+      urls: ["https://ru.wikipedia.org/wiki/Пусть_всегда_будет_солнце"],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preschool", "primary", "preteen"],
+    purposes: ["pleasure", "lessons", "performance"],
+    composer: "Аркадий Островский",
+    lyricist: "Лев Ошанин",
+    performer: "Тамара Миансарова",
+    performanceFormat: ["solo", "choir"],
+    eventTags: ["matinee", "schoolConcert", "themedEvent"],
+  }),
+  song({
+    id: "krylatov-tri-konya",
+    title: "Три белых коня",
+    artist: "Е. Крылатов / Л. Дербенёв",
+    language: "ru",
+    genres: ["pop", "musical", "children"],
+    moods: ["joyful", "tender"],
+    version:
+      "Песня Евгения Крылатова на слова Леонида Дербенёва из телефильма «Чародеи» (1982). Для фильма записала Лариса Долина.",
+    learningTasks: ["ясный текст", "повторный куплет"],
+    infoSource: {
+      summary:
+        "Авторство и исполнение сверены по энциклопедическим статьям о песне и о фильме. Инципит из статьи о «Чародеях»: «Остыли реки, и земля остыла, и чуть нахохлились дома». Полный текст в открытой статье не приведён целиком, поэтому отдельные строки за пределами инципита в карточку не дописывались. По сюжету фильма и инципиту — новогодняя зимняя песня без признаков 16+/18+. Предварительно без ограничений по содержанию. Вокальные ноты конкретной версии не проверялись.",
+      urls: [
+        "https://ru.wikipedia.org/wiki/Три_белых_коня",
+        "https://ru.wikipedia.org/wiki/Чародеи",
+      ],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["primary", "preteen", "teen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Евгений Крылатов",
+    lyricist: "Леонид Дербенёв",
+    performer: "Лариса Долина",
+    eventTags: ["themedEvent", "family", "schoolConcert"],
+  }),
+  song({
+    id: "krylatov-snezhinka",
+    title: "Песенка о снежинке",
+    artist: "Е. Крылатов / Л. Дербенёв",
+    language: "ru",
+    genres: ["pop", "musical", "children"],
+    moods: ["tender", "calm"],
+    version:
+      "Песня Евгения Крылатова на слова Леонида Дербенёва из телефильма «Чародеи» (1982). Для фильма исполнили Ольга Рождественская и ВИА «Добры молодцы».",
+    learningTasks: ["спокойная мелодия", "ясный текст"],
+    infoSource: {
+      summary:
+        "Авторство и исполнение сверены по энциклопедическим статьям. Инципит из статьи о «Чародеях»: «Когда в дом входит год младой, а старый уходит вдаль, снежинку хрупкую спрячь в ладонь, желание загадай». Полный текст в карточку не дописывался. По инципиту и контексту новогоднего фильма предварительно без ограничений по содержанию. Вокальные ноты конкретной версии не проверялись.",
+      urls: [
+        "https://ru.wikipedia.org/wiki/Песня_о_снежинке",
+        "https://ru.wikipedia.org/wiki/Чародеи",
+      ],
+    },
+    editorialAge: age("all"),
+    audienceHint: ["preschool", "primary", "preteen"],
+    purposes: ["pleasure", "performance"],
+    composer: "Евгений Крылатов",
+    lyricist: "Леонид Дербенёв",
+    performer: "Ольга Рождественская",
+    performanceFormat: ["solo", "ensemble"],
+    eventTags: ["themedEvent", "matinee", "family"],
+  }),
+  song({
+    id: "kino-peremen",
+    title: "Хочу перемен!",
+    artist: "Кино",
+    language: "ru",
+    genres: ["rock"],
+    moods: ["energetic", "dramatic"],
+    version:
+      "Песня Виктора Цоя, группа «Кино». Известна также как «Перемен!». Альбом «Последний герой» (1989); ранняя версия в фильме «Асса» (1987). Не путать с «Ветром перемен» М. Дунаевского.",
+    learningTasks: ["устойчивая интонация", "эмоциональная подача"],
+    infoSource: {
+      summary:
+        "Авторство, история и восприятие сверены по энциклопедической статье. В статье зафиксированы строки и формулы «Хочу перемен!» / «Мы ждём перемен»; автор пояснял, что не писал газетную статью о перестройке. Полный текст в статью не скопирован. Нет указаний на мат. Предварительно 12plus из‑за гражданской и экзистенциальной темы, не детский репертуар. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://ru.wikipedia.org/wiki/Перемен!"],
+    },
+    editorialAge: age("12plus"),
+    audienceHint: ["teen", "lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Виктор Цой",
+    lyricist: "Виктор Цой",
+    performer: "Кино",
+  }),
+  song({
+    id: "kino-gruppa-krovi",
+    title: "Группа крови",
+    artist: "Кино",
+    language: "ru",
+    genres: ["rock"],
+    moods: ["dramatic", "energetic"],
+    version:
+      "Песня Виктора Цоя, группа «Кино», заглавный трек альбома «Группа крови» (1988). Звучит в фильме «Игла». Не медицинская песня и не «Группа крови» группы «Ленинград».",
+    learningTasks: ["устойчивая интонация", "эмоциональная подача"],
+    infoSource: {
+      summary:
+        "Авторство и история сверены по энциклопедической статье о песне. В статье цитируется формула «группа крови на рукаве, мой порядковый номер» и разбираются мотивы пути, боя и отказа от победы. Полный текст в карточку не копировался. Предварительно 16plus из‑за военной образности и темы гибели в бою, не из‑за мата. Вокальные ноты конкретной версии не проверялись.",
+      urls: ["https://ru.wikipedia.org/wiki/Группа_крови_(песня)"],
+    },
+    editorialAge: age("16plus"),
+    audienceHint: ["lateTeen", "adult"],
+    purposes: ["pleasure", "performance"],
+    composer: "Виктор Цой",
+    lyricist: "Виктор Цой",
+    performer: "Кино",
+  }),
 ];
+
+export const STAGE1_NEW_SONG_IDS = [
+  "pakhmutova-kak-molody",
+  "pakhmutova-nadezhda",
+  "pakhmutova-nezhnost",
+  "pakhmutova-stary-klen",
+  "pakhmutova-gagarin",
+  "pakhmutova-do-svidaniya",
+  "pakhmutova-melodiya",
+  "pakhmutova-vanya",
+  "pakhmutova-goryachiy-sneg",
+  "tukhmanov-den-pobedy",
+  "basner-rodina",
+  "ostrovsky-solntse",
+  "krylatov-tri-konya",
+  "krylatov-snezhinka",
+  "kino-peremen",
+  "kino-gruppa-krovi",
+] as const;

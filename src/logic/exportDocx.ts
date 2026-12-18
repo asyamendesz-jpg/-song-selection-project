@@ -8,8 +8,13 @@ import {
   Paragraph,
   TextRun,
 } from "docx";
-import type { MatchResult, RankedSong } from "../types";
+import type { MatchResult, MaterialLink, RankedSong } from "../types";
 import { EXTRA_SECTION_NOTE } from "./matching";
+import {
+  EVENT_TAG_LABEL,
+  MATERIAL_ACCESS_LABEL,
+  PERFORMANCE_FORMAT_LABEL,
+} from "./materials";
 import { SHEET_MISSING, sheetCaption, sheetLinkLabel } from "./sheetMusic";
 
 const FONT = "Times New Roman";
@@ -56,21 +61,96 @@ function bullet(text: string): Paragraph {
   });
 }
 
+function materialParagraphs(title: string, links: MaterialLink[] | undefined): Paragraph[] {
+  if (!links || links.length === 0) return [];
+  const blocks: Paragraph[] = [
+    new Paragraph({
+      spacing: { after: 60, line: 276 },
+      children: [run(title, { bold: true })],
+    }),
+  ];
+  for (const link of links) {
+    const note = link.note ? ` ${link.note}` : "";
+    blocks.push(
+      new Paragraph({
+        spacing: { after: 80, line: 276 },
+        children: [
+          new ExternalHyperlink({
+            link: link.url,
+            children: [run(link.label, { bold: true })],
+          }),
+          run(` — ${MATERIAL_ACCESS_LABEL[link.access]}.${note}`),
+        ],
+      }),
+    );
+  }
+  return blocks;
+}
+
 function songBlocks(item: RankedSong, index: number): Paragraph[] {
-  const title = `${index + 1}. ${item.song.title} — ${item.song.artist}`;
+  const song = item.song;
+  const title = `${index + 1}. ${song.title} — ${song.artist}`;
   const blocks: Paragraph[] = [
     heading(title, HeadingLevel.HEADING_3, true),
     new Paragraph({
       keepLines: true,
       spacing: { after: 80, line: 276 },
-      children: [run("Версия: ", { bold: true }), run(item.song.version)],
+      children: [run("Версия: ", { bold: true }), run(song.version)],
     }),
+  ];
+  if (song.composer) {
+    blocks.push(
+      new Paragraph({
+        spacing: { after: 80, line: 276 },
+        children: [run("Композитор: ", { bold: true }), run(song.composer)],
+      }),
+    );
+  }
+  if (song.lyricist) {
+    blocks.push(
+      new Paragraph({
+        spacing: { after: 80, line: 276 },
+        children: [run("Автор текста: ", { bold: true }), run(song.lyricist)],
+      }),
+    );
+  }
+  if (song.performer) {
+    blocks.push(
+      new Paragraph({
+        spacing: { after: 80, line: 276 },
+        children: [run("Исполнитель: ", { bold: true }), run(song.performer)],
+      }),
+    );
+  }
+  if (song.performanceFormat?.length) {
+    blocks.push(
+      new Paragraph({
+        spacing: { after: 80, line: 276 },
+        children: [
+          run("Формат исполнения: ", { bold: true }),
+          run(song.performanceFormat.map((id) => PERFORMANCE_FORMAT_LABEL[id]).join(", ")),
+        ],
+      }),
+    );
+  }
+  if (song.eventTags?.length) {
+    blocks.push(
+      new Paragraph({
+        spacing: { after: 80, line: 276 },
+        children: [
+          run("Рекомендуемые мероприятия: ", { bold: true }),
+          run(song.eventTags.map((id) => EVENT_TAG_LABEL[id]).join(", ")),
+        ],
+      }),
+    );
+  }
+  blocks.push(
     new Paragraph({
       spacing: { after: 80, line: 276 },
       children: [run("Статус: ", { bold: true }), run(item.statusLabel)],
     }),
     body(item.audienceNote, { italics: true, spacingAfter: 80 }),
-  ];
+  );
   if (item.song.editorialAge.lyricReview === "needsCheck") {
     blocks.push(body("Текст требует проверки.", { italics: true, spacingAfter: 80 }));
   }
@@ -105,6 +185,9 @@ function songBlocks(item: RankedSong, index: number): Paragraph[] {
       }),
     );
   }
+  blocks.push(...materialParagraphs("Минусовка", song.materials?.backing));
+  blocks.push(...materialParagraphs("Текст песни", song.materials?.lyrics));
+  blocks.push(...materialParagraphs("Запись исполнения", song.materials?.recording));
   blocks.push(
     new Paragraph({
       spacing: { after: 60, line: 276 },

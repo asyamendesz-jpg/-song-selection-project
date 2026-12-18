@@ -340,6 +340,23 @@ h2 {
   padding: 8px 0 12px;
 }
 
+.material-filter {
+  margin: 0 0 22px;
+}
+
+.material-filter h3 {
+  margin-bottom: 8px;
+}
+
+.song-card strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.library-nav {
+  margin-top: 12px;
+}
+
 .copy-ok {
   color: var(--accent);
   font-weight: 700;

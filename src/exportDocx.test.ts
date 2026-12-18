@@ -84,6 +84,13 @@ describe("Word export", () => {
     expect(xml).not.toContain("Показаны 5 из");
     expect(xml).not.toContain("Показано песен:");
     expect(xml).toContain("инди / акустика");
+    const withAuthors = result.songs.find((item) => item.song.composer && item.song.lyricist);
+    if (withAuthors) {
+      expect(xml).toContain("Композитор");
+      expect(xml).toContain(withAuthors.song.composer!);
+      expect(xml).toContain("Автор текста");
+      expect(xml).toContain(withAuthors.song.lyricist!);
+    }
     expect(result.matchedTotal).toBeGreaterThan(5);
     expect(result.songs.length).toBe(result.matchedTotal);
     for (const item of result.songs) {

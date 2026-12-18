@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { MUSIC_LIBRARY } from "./data/musicLibrary";
 import { NOTE_OPTIONS, noteToMidi } from "./data/notes";
 import {
   COPY,
@@ -15,6 +16,15 @@ import {
   VOICE_CHANGE_OPTIONS,
 } from "./data/questions";
 import { buildPlaylistDocx, playlistDocxFilename } from "./logic/exportDocx";
+import {
+  applyExtraMaterialFilters,
+  EVENT_TAG_LABEL,
+  EXTRA_MATERIAL_AND_NOTE,
+  EXTRA_MATERIAL_EMPTY_NOTE,
+  EXTRA_MATERIAL_OPTIONS,
+  MATERIAL_ACCESS_LABEL,
+  PERFORMANCE_FORMAT_LABEL,
+} from "./logic/materials";
 import {
   extraSongs,
   formatPlaylist,
@@ -33,21 +43,73 @@ import {
 } from "./logic/quizFlow";
 import { toggleCapped, toggleExclusive } from "./logic/selection";
 import { SHEET_MISSING, sheetCaption, sheetLinkLabel } from "./logic/sheetMusic";
-import type { Answers, RankedSong, StepId } from "./types";
+import type { Answers, ExtraMaterialFilter, MaterialLink, RankedSong, StepId } from "./types";
 
-type Screen = "start" | "quiz" | "result";
+type Screen = "start" | "quiz" | "result" | "library";
+
+function MaterialLinks({ title, links }: { title: string; links: MaterialLink[] | undefined }) {
+  if (!links || links.length === 0) return null;
+  return (
+    <>
+      <h4>{title}</h4>
+      <ul className="sheet-list">
+        {links.map((link) => (
+          <li key={link.url}>
+            <a className="sheet-link" href={link.url} target="_blank" rel="noreferrer">
+              {link.label}
+            </a>
+            {" — "}
+            {MATERIAL_ACCESS_LABEL[link.access]}
+            {link.note ? `. ${link.note}` : ""}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 function SongCard({ item }: { item: RankedSong }) {
+  const song = item.song;
+  const formats = song.performanceFormat ?? [];
+  const events = song.eventTags ?? [];
   return (
     <article className="song-card">
       <h3>
-        {item.song.title} — {item.song.artist}
+        {song.title} — {song.artist}
       </h3>
-      <p>{item.song.version}</p>
+      <p>{song.version}</p>
+      {song.composer ? (
+        <p>
+          <strong>Композитор:</strong> {song.composer}
+        </p>
+      ) : null}
+      {song.lyricist ? (
+        <p>
+          <strong>Автор текста:</strong> {song.lyricist}
+        </p>
+      ) : null}
+      {song.performer ? (
+        <p>
+          <strong>Исполнитель:</strong> {song.performer}
+        </p>
+      ) : null}
+      {formats.length ? (
+        <p>
+          <strong>Формат исполнения:</strong> {formats.map((id) => PERFORMANCE_FORMAT_LABEL[id]).join(", ")}
+        </p>
+      ) : null}
+      {events.length ? (
+        <p>
+          <strong>Рекомендуемые мероприятия:</strong> {events.map((id) => EVENT_TAG_LABEL[id]).join(", ")}
+        </p>
+      ) : null}
       <span className="status">{item.statusLabel}</span>
       <p className="muted">{item.audienceNote}</p>
-      {item.song.editorialAge.lyricReview === "needsCheck" ? <p>Текст требует проверки.</p> : null}
+      {song.editorialAge.lyricReview === "needsCheck" ? <p>Текст требует проверки.</p> : null}
       <SheetLinks item={item} />
+      <MaterialLinks title="Минусовка" links={song.materials?.backing} />
+      <MaterialLinks title="Текст песни" links={song.materials?.lyrics} />
+      <MaterialLinks title="Запись исполнения" links={song.materials?.recording} />
       <h4>Почему в подборке</h4>
       <ul className="reason-list">
         {item.reasons.map((reason) => (
@@ -221,13 +283,26 @@ export default function App() {
   const [downloaded, setDownloaded] = useState(false);
   const [downloadedName, setDownloadedName] = useState("");
   const [expandedResults, setExpandedResults] = useState(false);
+  const [extraMaterials, setExtraMaterials] = useState<ExtraMaterialFilter[]>([]);
 
   const steps = useMemo(() => stepsFor(answers), [answers]);
   useEffect(() => {
     if (index > steps.length - 1) setIndex(Math.max(0, steps.length - 1));
   }, [index, steps.length]);
   const step = steps[Math.min(index, steps.length - 1)];
-  const result = useMemo(() => (screen === "result" ? matchSongs(answers) : null), [screen, answers]);
+  const result = useMemo(() => {
+    if (screen !== "result") return null;
+    const matched = matchSongs(answers);
+    if (extraMaterials.length === 0) return matched;
+    const songs = applyExtraMaterialFilters(matched.songs, extraMaterials);
+    return {
+      ...matched,
+      songs,
+      primaryCount: songs.length,
+      matchedTotal: songs.length,
+      emptyReasons: songs.length ? [] : [EXTRA_MATERIAL_EMPTY_NOTE],
+    };
+  }, [screen, answers, extraMaterials]);
 
   const patch = (partial: Partial<Answers>) => {
     setAnswers((prev) => ({ ...prev, ...partial }));
@@ -242,6 +317,7 @@ export default function App() {
     setDownloaded(false);
     setDownloadedName("");
     setExpandedResults(false);
+    setExtraMaterials([]);
   };
 
   const restart = () => {
@@ -253,6 +329,7 @@ export default function App() {
     setDownloaded(false);
     setDownloadedName("");
     setExpandedResults(false);
+    setExtraMaterials([]);
   };
 
   const goNext = () => {
@@ -263,6 +340,7 @@ export default function App() {
     }
     if (index >= steps.length - 1) {
       setExpandedResults(false);
+      setExtraMaterials([]);
       setScreen("result");
       return;
     }
@@ -286,6 +364,7 @@ export default function App() {
     setDownloaded(false);
     setDownloadedName("");
     setExpandedResults(false);
+    setExtraMaterials([]);
   };
 
   const downloadPlaylist = async () => {
@@ -320,7 +399,60 @@ export default function App() {
             <button type="button" className="btn btn-primary" onClick={startQuiz} id="start-quiz">
               {COPY.start}
             </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setScreen("library")}>
+              Музыкальная библиотека
+            </button>
             <p className="muted">{COPY.hint}</p>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (screen === "library") {
+    return (
+      <main className="app">
+        <section className="card">
+          <p className="eyebrow">Справочник</p>
+          <h2>Музыкальная библиотека</h2>
+          <p className="lead">
+            Это компактный указатель внешних ресурсов, которые можно открыть самостоятельно. Это не список официальных
+            партнёров проекта и не рекомендация площадки «ВебЛандия».
+          </p>
+          <p className="muted">
+            Проект не копирует чужие ноты, тексты и фонограммы. Бесплатная доступность материала на сайте-источнике не
+            означает разрешения копировать его в этот подборщик.
+          </p>
+          <div className="song-list">
+            {MUSIC_LIBRARY.map((resource) => (
+              <article className="song-card" key={resource.id}>
+                <h3>{resource.title}</h3>
+                <p>{resource.description}</p>
+                <p>
+                  <strong>Тематика:</strong> {resource.focus}
+                </p>
+                <p>
+                  <strong>Аудитория:</strong> {resource.audience}
+                </p>
+                <p>
+                  <strong>Материалы:</strong> {resource.materials}
+                </p>
+                <p>
+                  <strong>Условия доступа:</strong> {resource.access}
+                </p>
+                <p>
+                  <a className="sheet-link" href={resource.url} target="_blank" rel="noreferrer">
+                    Открыть оригинальный ресурс
+                  </a>
+                </p>
+                <p className="muted">Дата последней проверки: {resource.checkedAt}</p>
+              </article>
+            ))}
+          </div>
+          <div className="btn-row">
+            <button type="button" className="btn btn-ghost" onClick={() => setScreen("start")}>
+              На главную
+            </button>
           </div>
         </section>
       </main>
@@ -342,6 +474,33 @@ export default function App() {
             ))}
           </ul>
           {result.rangeNote ? <p className="banner">{result.rangeNote}</p> : null}
+          <div className="material-filter">
+            <h3>Дополнительные материалы</h3>
+            <p className="choice-hint">
+              Необязательно. Без выбора список совпадает с обычным результатом. {EXTRA_MATERIAL_AND_NOTE}
+            </p>
+            <div className="options" role="group" aria-label="Фильтр музыкальных материалов">
+              {EXTRA_MATERIAL_OPTIONS.map((option) => {
+                const pressed = extraMaterials.includes(option.id);
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={pressed ? "option is-selected" : "option"}
+                    aria-pressed={pressed}
+                    onClick={() => {
+                      setExpandedResults(false);
+                      setExtraMaterials((prev) =>
+                        prev.includes(option.id) ? prev.filter((id) => id !== option.id) : [...prev, option.id],
+                      );
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           {result.songs.length === 0 ? (
             <div className="empty">
               <h3>Совпадений не нашлось</h3>
